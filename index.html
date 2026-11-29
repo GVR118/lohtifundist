@@ -290,6 +290,7 @@ div.who{cursor:default;position:relative}
 [data-skin="paper"] .headline{font-size:34px}
 .brand small{display:block;font-family:var(--f-body);font-weight:600;font-size:12px;color:var(--ink2);letter-spacing:.02em}
 [data-skin="pixel"] .brand small{font-size:12px}
+.budget .own{flex-wrap:nowrap}.budget .own .qi{margin-left:2px}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -302,7 +303,7 @@ div.who{cursor:default;position:relative}
   <div class="intro" id="intro" hidden><div class="row"><b>Как играть</b><button id="introX">Понятно</button></div><ol><li>Барабан выбирает, когда стратегия стартовала и когда закончила.</li><li>Откройте до трёх подсказок, если нужно. Больше трёх открыть нельзя, выбирайте с умом.</li><li>Угадайте, какая стратегия заработала больше, а в хардкоре расставьте все по местам.</li></ol><span style="color:var(--ink2);font-size:13px">Значки «?» объясняют, как устроена каждая стратегия и что значат цифры.</span></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="modes" id="modes" role="group" aria-label="Режим" style="flex:1"><button data-m="duel">Дуэль: 2 стратегии</button><button data-m="hard">Хардкор: 4 стратегии</button></div><button class="qi" data-tip="mode" aria-label="Чем отличаются режимы">?</button></div>
   <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
-  <div class="budget" id="budget" role="group" aria-label="Стартовый капитал"><span>Старт:</span><button data-a="1000" data-c="USD">$1 000</button><button data-a="100000" data-c="USD">$100 000</button><button data-a="1000000" data-c="RUB">1 млн ₽</button><button data-a="10000000" data-c="RUB">10 млн ₽</button><span class="own"><label for="bAmt">своё:</label><input id="bAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="сумма"><select id="bCur" aria-label="Валюта"><option value="USD">$</option><option value="RUB">₽</option></select></span><button class="qi" data-tip="budget" aria-label="Что значит стартовая сумма">?</button></div>
+  <div class="budget" id="budget" role="group" aria-label="Стартовый капитал"><span>Старт:</span><button data-a="1000" data-c="USD">$1 000</button><button data-a="100000" data-c="USD">$100 000</button><button data-a="1000000" data-c="RUB">1 млн ₽</button><button data-a="10000000" data-c="RUB">10 млн ₽</button><span class="own"><label for="bAmt">своё:</label><input id="bAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="сумма"><select id="bCur" aria-label="Валюта"><option value="USD">$</option><option value="RUB">₽</option></select><button class="qi" data-tip="budget" aria-label="Что значит стартовая сумма">?</button></span></div>
   <div class="mixctl" id="mixctl" hidden><label for="mixR">Корзина</label><button class="qi" data-tip="l" aria-label="Что такое корзина">?</button><input type="range" id="mixR" min="0" max="100" step="10" value="50" aria-label="Доля рублёвого вклада в корзине, %"><output id="mixO" for="mixR"></output></div></div></details>
   <div class="cast" id="cast"></div>
   <div class="stage" id="stage"></div>
@@ -430,11 +431,14 @@ function budget(){document.querySelectorAll('#budget button').forEach(b=>{b.setA
 function setB(a,c){BG.a=a;BG.c=c;try{localStorage.setItem('vp_budget',JSON.stringify(BG))}catch(e){}budget();render()}
 const MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const when2=i=>{const [y,m]=M[i].split('-');return MS[+m-1]+' '+y};
-function spin(el,target,dur){return new Promise(res=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches){res();return}
-  const n=24,items=[];for(let k=0;k<n;k++)items.push(when2(Math.floor(Math.random()*N)));items.push(when2(target));
+let SPIN=null,SKIP=false;
+function skipSpin(){SKIP=true;if(SPIN){const c=SPIN;SPIN=null;clearTimeout(c.tm);c.el.style.transition='none';c.el.style.transform=`translateY(${-c.n*34}px)`;c.res()}}
+function spin(el,target,dur){return new Promise(res=>{if(SKIP||matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=`<div>${when2(target)}</div>`;el.style.transition='none';el.style.transform='none';res();return}
+  const n=16,items=[];for(let k=0;k<n;k++)items.push(when2(Math.floor(Math.random()*N)));items.push(when2(target));
   el.innerHTML=items.map(t=>`<div>${t}</div>`).join('');el.style.transition='none';el.style.transform='translateY(0)';
   void el.offsetHeight;el.style.transition=`transform ${dur}ms cubic-bezier(.12,.75,.18,1)`;el.style.transform=`translateY(${-n*34}px)`;
-  setTimeout(res,dur+40)})}
+  SPIN={el,n,res,tm:setTimeout(()=>{SPIN=null;res()},dur+40)}})}
+document.addEventListener('pointerdown',e=>{if(SPIN&&e.target.closest('#stage'))skipSpin()},true);
 function spark(x0,e){const x={sf:x0.sf.map((v,i)=>conv(v,e,e+i)),sd:x0.sd.map((v,i)=>conv(v,e,e+i))};const W=400,H=110,pad=6;const all=[...x.sf,...x.sd];const lo=Math.min(...all),hi=Math.max(...all);const n=x.sf.length-1;
   const px=i=>pad+i/n*(W-2*pad),py=v=>H-pad-(v-lo)/(hi-lo||1)*(H-2*pad);
   const path=a=>a.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+','+py(v).toFixed(1)).join('');
@@ -465,7 +469,7 @@ function render(){dots();setSum();{const r=document.getElementById('mixR');if(r)
     $('bL').onclick=()=>answer(false);$('bR').onclick=()=>answer(true);bindSwipe($('cur'),dir=>answer(dir>0));
     stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
     if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('bL').disabled=$('bR').disabled=true;
-      spin($('s1'),e,1500).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,1300)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}fitStage()})}
+      (SKIP=false,spin($('s1'),e,800)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,700)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}fitStage()})}
     else{$('r1').classList.add('done');$('r2').classList.add('done')}
   }else{
     const right=S.answers[S.idx];
@@ -568,7 +572,7 @@ function renderHardQ(){const c=cards[S.idx];
   stage.querySelectorAll('#cur .rk').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.rank=S.rank||[];const p=S.rank.indexOf(k);if(p>=0)S.rank=S.rank.slice(0,p);else if(S.rank.length<4)S.rank.push(k);render()});
   stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
   if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('bU').disabled=$('bD').disabled=true;
-    spin($('s1'),e,1500).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,1300)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');if($('bU'))$('bU').disabled=false;fitStage()})}
+    (SKIP=false,spin($('s1'),e,800)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,700)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');if($('bU'))$('bU').disabled=false;fitStage()})}
   else{$('r1').classList.add('done');$('r2').classList.add('done')}
   fitStage()}
 function submitHard(){if(S.phase!=='q'||(S.rank||[]).length<4)return;const [e,t]=cards[S.idx].p;const o=order(calc4(e,t));const g=S.rank.slice();
