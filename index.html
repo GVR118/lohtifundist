@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="description" content="Лохтифундист: Moscow Estate/Deposit Simulator. Квартира, вклад, ипотека или доллары — угадайте, что заработало больше, на реальных данных 2000–2026.">
+<meta name="description" content="Ипотечное вкладбище — симулятор успешных инвестиций. Квартира, вклад, ипотека или доллары — угадайте, что заработало больше, на реальных данных 2000–2026.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>html{color-scheme:light}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Лохтифундист</title>
+<title>Ипотечное вкладбище</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;800&family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&family=Rubik:ital,wght@0,500;0,900;1,900&family=Neucha&family=IBM+Plex+Mono:wght@400;600;700&family=Amatic+SC:wght@700&display=swap">
@@ -300,7 +300,7 @@ div.who{cursor:default;position:relative}
 <div class="app">
   <div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div>
   <div class="ticker" aria-hidden="true"><span id="tick"></span></div>
-  <div class="top"><div class="brand"><span>Лохти</span><em>фундист</em><small>Moscow Estate/Deposit Simulator <i class="beta">БЕТА</i></small></div><div class="dots" id="dots" aria-label="Прогресс"></div></div>
+  <div class="top"><div class="brand"><span>Ипотечное </span><em>вкладбище</em><small>Симулятор успешных инвестиций <i class="beta">БЕТА</i></small></div><div class="dots" id="dots" aria-label="Прогресс"></div></div>
   <div class="intro" id="intro" hidden><div class="row"><b>Как играть</b><button id="introX">Понятно</button></div><ol><li>Барабан выбирает, когда стратегия стартовала и когда закончила.</li><li>Откройте до трёх подсказок, если нужно. Больше трёх открыть нельзя, выбирайте с умом.</li><li>Угадайте, какая стратегия заработала больше, а в хардкоре расставьте все по местам.</li></ol><span style="color:var(--ink2);font-size:13px">Значки «?» объясняют, как устроена каждая стратегия и что значат цифры.</span></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="modes" id="modes" role="group" aria-label="Режим" style="flex:1"><button data-m="duel">Дуэль: 2 стратегии</button><button data-m="hard">Хардкор: 4 стратегии</button></div><button class="qi" data-tip="mode" aria-label="Чем отличаются режимы">?</button></div>
   <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
@@ -516,7 +516,7 @@ function renderEnd(){const sc=S.answers.filter(Boolean).length;const traps=cards
   </div>`;
   choices.innerHTML=`<button class="btn ghost" id="bC"><span>${TG&&TG.initData?'Поделиться':'Скопировать результат'}</span></button><button class="btn flat" id="bA"><span>Ещё 10 карточек</span></button>`;
   $('bA').onclick=()=>{S={mode:S.mode,seed:Math.floor(Math.random()*1e9),daily:false,idx:0,answers:[],phase:'q',hints:[],res:[],spun:-1,rank:[],guess:[]};cards=buildRound();render()};
-  $('bC').onclick=()=>{const z2=saldo();const d2=z2.mine-z2.always.p;const txt=`Лохтифундист: Moscow Estate/Deposit Simulator${S.mode==='hard'?' · хардкор':''} · ${dayLabel}\nМоё чутьё: ${d2>=0?'+':'−'}${cur(Math.abs(d2)).replace(/^−/,'')} к вкладу за ${z2.n} сделок по ${startTxt()}\n${S.answers.map(a=>a?'🟩':'🟥').join('')}\nКвартира, вклад, ипотека или валюта: проверь своё чутьё`;
+  $('bC').onclick=()=>{const z2=saldo();const d2=z2.mine-z2.always.p;const txt=`Ипотечное вкладбище — симулятор успешных инвестиций${S.mode==='hard'?' · хардкор':''} · ${dayLabel}\nМоё чутьё: ${d2>=0?'+':'−'}${cur(Math.abs(d2)).replace(/^−/,'')} к вкладу за ${z2.n} сделок по ${startTxt()}\n${S.answers.map(a=>a?'🟩':'🟥').join('')}\nКвартира, вклад, ипотека или валюта: проверь своё чутьё`;
     if(TG&&TG.initData){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(SHARE_URL)+'&text='+encodeURIComponent(txt));return}
     const fb=$('cfb');navigator.clipboard.writeText(txt).then(()=>fb.textContent='Скопировано, можно вставить в чат').catch(()=>{fb.textContent=txt;const r=document.createRange();r.selectNodeContents(fb);const s=getSelection();s.removeAllRanges();s.addRange(r)})};
 }
