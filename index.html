@@ -351,6 +351,9 @@ div.who{cursor:default;position:relative}
 .who .swapb{white-space:nowrap}
 .who .av{width:30px;height:30px}
 .who{gap:8px;padding:10px}
+
+.hardact{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hardact .btn{padding:11px 8px}
+.rk{padding-block:6px}.rank{gap:6px}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -422,7 +425,7 @@ m:['Ипотечный раб','Заёмщик на 30 лет','Плечевой
 p:['Мамкин депозитчик','Бабушкин вкладун','Охотник за ставкой','Сберкнижкин','Лучший друг АСВ','Ставочник ЦБ','Капитализатор','Сидящий в кэше'],
 l:['Валютный параноик','Долларовый бункер','Кубышка 60/40','Человек с чемоданом','Мультивалютный ёжик','Хеджер с дивана','Кэш-король','Друг обменника']};
 const RL=(()=>{try{return Object.assign({v:0,p:0,m:0,l:0},JSON.parse(localStorage.getItem('vp_roles')||'null')||{})}catch(e){return{v:0,p:0,m:0,l:0}}})();
-const role=k=>ROLES[k][RL[k]%ROLES[k].length];
+const role=k=>{let i=0;try{i=S.idx||0}catch(e){}return ROLES[k][(RL[k]+i)%ROLES[k].length]};
 
 function calc(e,t){ // per 1 rub
   let dep=1,cash=0;const sf=[],sd=[];
@@ -652,7 +655,7 @@ function qCardHard(c,i){const [e,t]=c.p;const H=hintsHard(e,t);const opened=S.hi
   return `<div class="q-n">Хардкор · карточка ${i+1} из ${cards.length}${S.daily?' · карточки дня':''}</div>
   <div class="reels"><div class="reel" id="r1"><span>Старт</span><div class="win-h"><div class="strip" id="s1"><div>${when2(e)}</div></div></div></div><div class="reel" id="r2"><span>Финиш</span><div class="win-h"><div class="strip" id="s2"><div>${when2(t)}</div></div></div></div></div>
   <div class="after" id="after">
-  <div class="story" style="font-size:16px">Каждая стратегия стартует с ${startTxt()} и работает ${yrs(t-e)}. Расставьте их по местам: нажимайте по очереди с первого места до последнего.</div>
+  <div class="story" style="font-size:15px;line-height:1.35">Старт ${startTxt()}, срок ${yrs(t-e)}. Нажимайте по порядку: с 1-го места до 4-го.</div>
   <div class="rank">${KEYS.map(k=>{const pos=rk.indexOf(k);return `<button class="rk ${k} ${pos>=0?'on':''}" data-k="${k}"><span class="pos">${pos>=0?pos+1:''}</span><span class="nm"><b>${STRAT[k]}</b> · ${role(k)}</span><small>${WHO[k].w}</small></button>`}).join('')}</div>
   <div class="hcount"><span class="lbl">Подсказки: открыто ${opened.length} из 3 <button class="qi" data-tip="hints" aria-label="Что значат подсказки">?</button></span><span>${left?'можно открыть ещё '+left:'больше нельзя'}</span></div>
   <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb sq ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''} title="${h.k}"><b>${o?h.v:h.s}</b><small>${h.c}</small></button>`}).join('')}</div>
@@ -670,7 +673,8 @@ function aCardHard(c,i){const [e,t]=c.p;const x=calc4(e,t);const o=order(x);cons
 function renderHardQ(){const c=cards[S.idx];
   stage.innerHTML=`<div class="card" id="cur" tabindex="0" style="cursor:default">${qCardHard(c,S.idx)}</div>`;
   const rk=S.rank||[];
-  choices.innerHTML=`<button class="btn ghost" id="bU"><span>Сбросить</span></button><button class="btn flat" id="bD" ${rk.length<4?'disabled':''}><span>${rk.length<4?'Осталось '+(4-rk.length):'Готово'}</span></button>`;
+  choices.innerHTML='';choices.classList.add('qhide');
+  {const rkEl=$('cur').querySelector('.rank');if(rkEl)rkEl.insertAdjacentHTML('afterend',`<div class="hardact"><button class="btn ghost" id="bU"><span>Сбросить</span></button><button class="btn flat" id="bD" ${rk.length<4?'disabled':''}><span>${rk.length<4?'Осталось '+(4-rk.length):'Готово'}</span></button></div>`)}
   $('bU').onclick=()=>{S.rank=[];render()};$('bD').onclick=submitHard;
   stage.querySelectorAll('#cur .rk').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.rank=S.rank||[];const p=S.rank.indexOf(k);if(p>=0)S.rank=S.rank.slice(0,p);else if(S.rank.length<4)S.rank.push(k);render()});
   stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
