@@ -552,7 +552,7 @@ function aCard(c,i,right){const [e,t]=c.p;const x=calc(e,t);const flatWin=x.flat
   <div id="whybox" hidden>${spark(x,e)}
   <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div></div>`}
 function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span>${ks.length===2?`<span class="go">выбрать</span>`:''}</div></div>`).join('');
-  $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if($('cast').classList.contains('wait')){skipSpin();return}if(S.mode!=='hard'&&S.phase==='q'){const b=$('bL');if(b&&!b.disabled)answer(w.classList.contains('v'))}});
+  $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if(S.mode!=='hard'&&S.phase==='q'){skipSpin();answer(w.classList.contains('v'))}});
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · '+SH+'/'+(100-SH):''}`}
 function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const ans=S.phase==='a';choices.classList.toggle('qhide',q||ans);{const c=$('cast');if(c){if(ans){c.className='cast ansbar';c.innerHTML=`<button class="btn ghost" id="bWhy" aria-expanded="false"><span>Почему? ▾</span><small>история цен и ставки</small></button><button class="btn flat" id="bN2"><span>${S.idx+1<cards.length?'Дальше →':'Итоги →'}</span><small>карточка ${Math.min(S.idx+2,cards.length)} из ${cards.length}</small></button>`;$('bN2').onclick=()=>next();lockNow();$('bWhy').onclick=()=>{const w=$('whybox');if(!w)return;w.hidden=!w.hidden;$('bWhy').setAttribute('aria-expanded',String(!w.hidden));$('bWhy').querySelector('span').textContent=w.hidden?'Почему? ▾':'Скрыть ▴';fitStage()}}else if(c.classList.contains('ansbar'))cast()}}{const a=$('askq');if(a)a.hidden=!q}const c=$('cast');if(c){c.classList.toggle('pickable',q);c.hidden=S.mode==='hard'&&S.phase!=='a'}}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
@@ -567,7 +567,7 @@ function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const 
     choices.innerHTML=`<button class="btn dep" id="bL"><span>← Вклад</span><small>${role('p')}</small></button><button class="btn flat" id="bR"><span>Квартира →</span><small>${role('v')}</small></button>`;
     $('bL').onclick=()=>answer(false);$('bR').onclick=()=>answer(true);bindSwipe($('cur'),dir=>answer(dir>0));
     stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
-    if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('cast').classList.add('wait');$('bL').disabled=$('bR').disabled=true;
+    if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');
       (SKIP=false,spin($('s1'),e,480)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,420)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');$('cast').classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}lockNow();fitStage()})}
     else{$('r1').classList.add('done');$('r2').classList.add('done')}
   }else{
@@ -691,7 +691,7 @@ function renderHardQ(){const c=cards[S.idx];
   $('bU').onclick=()=>{S.rank=[];render()};$('bD').onclick=submitHard;
   stage.querySelectorAll('#cur .rk').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.rank=S.rank||[];const p=S.rank.indexOf(k);if(p>=0)S.rank=S.rank.slice(0,p);else if(S.rank.length<4)S.rank.push(k);render()});
   stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
-  if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('bU').disabled=$('bD').disabled=true;
+  if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');
     (SKIP=false,spin($('s1'),e,480)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,420)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');if($('bU'))$('bU').disabled=false;fitStage()})}
   else{$('r1').classList.add('done');$('r2').classList.add('done')}
   fitStage()}
