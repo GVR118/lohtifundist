@@ -294,18 +294,35 @@ div.who{cursor:default;position:relative}
 .brand small{display:block;font-family:var(--f-body);font-weight:600;font-size:12px;color:var(--ink2);letter-spacing:.02em}
 [data-skin="pixel"] .brand small{font-size:12px}
 .budget .own{flex-wrap:nowrap}.budget .own .qi{margin-left:2px}
+
+/* настройки — отдельным окном */
+.settings summary::after{content:"⚙"}.settings[open] summary::after{content:"⚙"}
+.settings[open] > .inner{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:16px max(16px,calc(50vw - 260px)) 32px;box-sizing:border-box}
+.sethead{display:flex;justify-content:space-between;align-items:center;font-size:18px;position:sticky;top:-16px;background:var(--bg);padding:8px 0;z-index:1}
+.sethead button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:var(--ink);color:var(--bg);cursor:pointer}
+.setrow{display:flex;flex-direction:column;gap:6px;font-size:14px}.setrow .skins{flex-wrap:wrap}
+#tipbox{z-index:80}
+/* плашки стратегий — кнопки ответа */
+.choices.qhide{display:none}
+.cast.pickable .who{cursor:pointer;position:relative;outline:2px solid transparent;transition:outline-color .2s,transform .1s}
+.cast.pickable .who.v{outline-color:var(--flat)}.cast.pickable .who.p{outline-color:var(--dep)}
+.cast.pickable .who:active{transform:scale(.97)}
+.who .go{display:none}
+.cast.pickable .who .go{display:block;margin-top:6px;font-weight:800;font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+.cast.pickable .who.v .go{color:var(--flat)}.cast.pickable .who.p .go{color:var(--dep)}
+.cast.pickable.wait .who{opacity:.6;pointer-events:none}
+.brand .beta{vertical-align:3px}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
 </head>
 <body>
 <div class="app">
-  <div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div>
   <div class="ticker" aria-hidden="true"><span id="tick"></span></div>
-  <div class="top"><div class="brand"><span>Ипотечное </span><em>вкладбище</em><small>Симулятор успешных инвестиций <i class="beta">БЕТА</i></small></div><div class="dots" id="dots" aria-label="Прогресс"></div></div>
-  <div class="intro" id="intro" hidden><div class="row"><b>Как играть</b><button id="introX">Понятно</button></div><ol><li>Барабан выбирает, когда стратегия стартовала и когда закончила.</li><li>Откройте до трёх подсказок, если нужно. Больше трёх открыть нельзя, выбирайте с умом.</li><li>Угадайте, какая стратегия заработала больше, а в хардкоре расставьте все по местам.</li></ol><span style="color:var(--ink2);font-size:13px">Значки «?» объясняют, как устроена каждая стратегия и что значат цифры.</span></div>
+  <div class="top"><div class="brand"><span>Ипотечное </span><em>вкладбище</em><i class="beta">БЕТА</i><small>Симулятор успешных инвестиций</small></div><div class="dots" id="dots" aria-label="Прогресс"></div></div>
+  <div class="intro" id="intro" hidden><div class="row"><b>Как играть</b><button id="introX">Понятно</button></div><ol><li>Барабан выбирает, когда стратегия стартовала и когда закончила.</li><li>Откройте до трёх подсказок, если нужно. Больше трёх открыть нельзя, выбирайте с умом.</li><li>Угадайте, какая стратегия заработала больше: нажмите на её плашку вверху или смахните карточку. В хардкоре расставьте все по местам.</li></ol><span style="color:var(--ink2);font-size:13px">Значки «?» объясняют, как устроена каждая стратегия и что значат цифры.</span></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="modes" id="modes" role="group" aria-label="Режим" style="flex:1"><button data-m="duel">Дуэль: 2 стратегии</button><button data-m="hard">Хардкор: 4 стратегии</button></div><button class="qi" data-tip="mode" aria-label="Чем отличаются режимы">?</button></div>
-  <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
+  <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="sethead"><b>Настройки</b><button type="button" id="setX">Готово</button></div><div class="setrow"><span>Стиль:</span><div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div></div><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
   <div class="budget" id="budget" role="group" aria-label="Стартовый капитал"><span>Старт:</span><button data-a="1000" data-c="USD">$1 000</button><button data-a="100000" data-c="USD">$100 000</button><button data-a="1000000" data-c="RUB">1 млн ₽</button><button data-a="10000000" data-c="RUB">10 млн ₽</button><span class="own"><label for="bAmt">своё:</label><input id="bAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="сумма"><select id="bCur" aria-label="Валюта"><option value="USD">$</option><option value="RUB">₽</option></select><button class="qi" data-tip="budget" aria-label="Что значит стартовая сумма">?</button></span></div>
   <div class="mixctl" id="mixctl" hidden><label for="mixR">Корзина</label><button class="qi" data-tip="l" aria-label="Что такое корзина">?</button><input type="range" id="mixR" min="0" max="100" step="10" value="50" aria-label="Доля рублёвого вклада в корзине, %"><output id="mixO" for="mixR"></output></div></div></details>
   <div class="cast" id="cast"></div>
@@ -314,7 +331,7 @@ div.who{cursor:default;position:relative}
     <button class="btn dep" id="bL"><span>← Вклад</span><small>в рублях</small></button>
     <button class="btn flat" id="bR"><span>Квартира →</span><small>своя, сдаётся</small></button>
   </div>
-  <p class="foot">Период, стартовую сумму и доли корзины можно поменять в настройках. Цены — индекс IRN.RU по Москве, вклад — средние ставки ЦБ, аренда — половина ставки ЦБ минус 30% на ремонт и налоги. Свайпайте карточку или жмите кнопки, на компьютере работают стрелки ← →.</p>
+  <p class="foot">Период, стартовую сумму и доли корзины можно поменять в настройках. Цены — индекс IRN.RU по Москве, вклад — средние ставки ЦБ, аренда — половина ставки ЦБ минус 30% на ремонт и налоги. Нажимайте на плашку стратегии или свайпайте карточку, на компьютере работают стрелки ← →.</p>
 </div>
 
 <div id="tipbox" role="dialog" hidden></div>
@@ -457,10 +474,11 @@ function aCard(c,i,right){const [e,t]=c.p;const x=calc(e,t);const flatWin=x.flat
   <div class="sums"><div class="sum v"><span>Квартира · ${role('v')}</span><b>${money(x.flat,e,t)}</b><i class="bar" style="--w:${(x.flat/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div><div class="sum p"><span>Вклад · ${role('p')}</span><b>${money(x.dep,e,t)}</b><i class="bar" style="--w:${(x.dep/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div></div>
   ${spark(x,e)}
   <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div>`}
-function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span></div></div>`).join('');
+function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span>${ks.length===2?`<span class="go">${k==='v'?'Выбираю квартиру':'Выбираю вклад'}</span>`:''}</div></div>`).join('');
+  $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if(S.mode!=='hard'&&S.phase==='q'){const b=$('bL');if(b&&!b.disabled)answer(w.classList.contains('v'))}});
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · корзина '+SH+'/'+(100-SH):''}`}
-function render(){dots();setSum();{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
+function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';choices.classList.toggle('qhide',q);const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
   if(S.phase==='end'){renderEnd();return}
   const c=cards[S.idx];const nxt=cards[S.idx+1];
   if(S.mode==='hard'&&S.phase==='q'){renderHardQ();return}
@@ -471,8 +489,8 @@ function render(){dots();setSum();{const r=document.getElementById('mixR');if(r)
     choices.innerHTML=`<button class="btn dep" id="bL"><span>← Вклад</span><small>${role('p')}</small></button><button class="btn flat" id="bR"><span>Квартира →</span><small>${role('v')}</small></button>`;
     $('bL').onclick=()=>answer(false);$('bR').onclick=()=>answer(true);bindSwipe($('cur'),dir=>answer(dir>0));
     stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
-    if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('bL').disabled=$('bR').disabled=true;
-      (SKIP=false,spin($('s1'),e,800)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,700)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}fitStage()})}
+    if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('cast').classList.add('wait');$('bL').disabled=$('bR').disabled=true;
+      (SKIP=false,spin($('s1'),e,800)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,700)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');$('cast').classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}fitStage()})}
     else{$('r1').classList.add('done');$('r2').classList.add('done')}
   }else{
     const right=S.answers[S.idx];
@@ -625,6 +643,7 @@ function hideTip(){const box=$('tipbox');box.hidden=true;box.dataset.k='';docume
 document.addEventListener('click',e=>{const q=e.target.closest('.qi');if(q){e.stopPropagation();showTip(q);return}if(!e.target.closest('#tipbox'))hideTip()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 window.addEventListener('scroll',hideTip,{passive:true});
+{const sx=document.getElementById('setX');if(sx)sx.onclick=()=>{document.getElementById('settings').open=false;window.scrollTo(0,0)}}
 function intro(){const el=$('intro');let seen=false;try{seen=localStorage.getItem('vp_intro')==='1'}catch(e){}el.hidden=seen;$('introX').onclick=()=>{el.hidden=true;try{localStorage.setItem('vp_intro','1')}catch(e){}}}
 function skin(k){document.documentElement.setAttribute('data-skin',k);document.querySelectorAll('.skins button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));store.set('vp_skin',k);setTimeout(fitStage,60)}
 document.querySelectorAll('.skins button').forEach(b=>b.onclick=()=>skin(b.dataset.s));
