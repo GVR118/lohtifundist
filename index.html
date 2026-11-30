@@ -333,6 +333,12 @@ div.who{cursor:default;position:relative}
 
 .cast.ansbar .btn{min-height:56px}
 #whybox{display:flex;flex-direction:column;gap:12px}#whybox[hidden]{display:none}
+
+.opts{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.opt{display:flex;gap:8px;align-items:flex-start;cursor:pointer;line-height:1.35}
+.opt input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--flat);flex:none}
+.opt .sub{color:var(--ink2);font-size:12px}
+.cast.locked .who,.cast.locked .btn{opacity:.55;pointer-events:none;transition:opacity .2s}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -343,7 +349,7 @@ div.who{cursor:default;position:relative}
   <div class="top"><div class="brand"><span>Ипотечное </span><em>вкладбище</em><i class="beta">БЕТА</i><small>Симулятор успешных инвестиций</small></div><div class="dots" id="dots" aria-label="Прогресс"></div></div>
   <div class="intro" id="intro" hidden><div class="row"><b>Как играть</b><button id="introX">Понятно</button></div><ol><li>Барабан выбирает, когда стратегия стартовала и когда закончила.</li><li>Откройте до трёх подсказок, если нужно. Больше трёх открыть нельзя, выбирайте с умом.</li><li>Угадайте, какая стратегия заработала больше: нажмите на её плашку вверху или смахните карточку. В хардкоре расставьте все по местам.</li></ol><span style="color:var(--ink2);font-size:13px">Значки «?» объясняют, как устроена каждая стратегия и что значат цифры.</span></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="modes" id="modes" role="group" aria-label="Режим" style="flex:1"><button data-m="duel">Дуэль: 2 стратегии</button><button data-m="hard">Хардкор: 4 стратегии</button></div><button class="qi" data-tip="mode" aria-label="Чем отличаются режимы">?</button></div>
-  <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="sethead"><b>Настройки</b><button type="button" id="setX">Готово</button></div><div class="setrow"><span>Стиль:</span><div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div></div><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
+  <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="sethead"><b>Настройки</b><button type="button" id="setX">Готово</button></div><div class="setrow"><span>Стиль:</span><div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div></div><div class="opts"><label class="opt"><input type="checkbox" id="optVibro"><span>Вибрация при ответе</span></label><label class="opt"><input type="checkbox" id="optLock"><span>Блокировать кнопки на 1 секунду при показе новой карточки<br><span class="sub">чтобы случайно не нажать дважды</span></span></label></div><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
   <div class="budget" id="budget" role="group" aria-label="Стартовый капитал"><span>Старт:</span><button data-a="1000" data-c="USD">$1 000</button><button data-a="100000" data-c="USD">$100 000</button><button data-a="1000000" data-c="RUB">1 млн ₽</button><button data-a="10000000" data-c="RUB">10 млн ₽</button><span class="own"><label for="bAmt">своё:</label><input id="bAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="сумма"><select id="bCur" aria-label="Валюта"><option value="USD">$</option><option value="RUB">₽</option></select><button class="qi" data-tip="budget" aria-label="Что значит стартовая сумма">?</button></span></div>
   <div class="mixctl" id="mixctl" hidden><label for="mixR">Корзина</label><button class="qi" data-tip="l" aria-label="Что такое корзина">?</button><input type="range" id="mixR" min="0" max="100" step="10" value="50" aria-label="Доля рублёвого вклада в корзине, %"><output id="mixO" for="mixR"></output></div></div></details>
   <div class="askq" id="askq" hidden>Что окажется выгоднее?</div>
@@ -362,8 +368,8 @@ div.who{cursor:default;position:relative}
 // ===== Telegram Mini App =====
 const TG = window.Telegram && window.Telegram.WebApp;
 const SHARE_URL = 'https://t.me/lohtifundist_game_bot/lohtifundist';
-function TGH(ok){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred(ok?'success':'error')}catch(e){}}
-function TGI(){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred('light')}catch(e){}}
+function TGH(ok){if(window.__vibro===false)return;try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred(ok?'success':'error')}catch(e){}}
+function TGI(){if(window.__vibro===false)return;try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred('light')}catch(e){}}
 if (TG && TG.initData) {
   try { TG.ready(); TG.expand(); } catch (e) {}
   const theme = () => { try { document.documentElement.setAttribute('data-theme', TG.colorScheme === 'dark' ? 'dark' : 'light');
@@ -438,6 +444,8 @@ const dayLabel=today.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 let S={mode:'duel',seed:daySeed,daily:true,idx:0,answers:[],phase:'q',hints:[],res:[],spun:-1,rank:[],guess:[]};
 try{const mm=localStorage.getItem('vp_mode');if(mm==='hard'){S.mode='hard';S.seed=daySeed+7}}catch(e){}
 let cards=[];
+let LOCKUNTIL=0;
+function lockNow(){if(!OPT.lock)return;LOCKUNTIL=Date.now()+1000;const c=document.getElementById('cast');if(c){c.classList.add('locked');setTimeout(()=>c.classList.remove('locked'),1000)}}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const stage=$('stage'),bL=$('bL'),bR=$('bR'),choices=$('choices');
@@ -519,7 +527,7 @@ function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').c
   $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if(S.mode!=='hard'&&S.phase==='q'){const b=$('bL');if(b&&!b.disabled)answer(w.classList.contains('v'))}});
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · корзина '+SH+'/'+(100-SH):''}`}
-function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const ans=S.phase==='a';choices.classList.toggle('qhide',q||ans);{const c=$('cast');if(c){if(ans){c.className='cast ansbar';c.innerHTML=`<button class="btn ghost" id="bWhy" aria-expanded="false"><span>Почему? ▾</span><small>история цен и ставки</small></button><button class="btn flat" id="bN2"><span>${S.idx+1<cards.length?'Дальше →':'Итоги →'}</span><small>карточка ${Math.min(S.idx+2,cards.length)} из ${cards.length}</small></button>`;$('bN2').onclick=()=>next();$('bWhy').onclick=()=>{const w=$('whybox');if(!w)return;w.hidden=!w.hidden;$('bWhy').setAttribute('aria-expanded',String(!w.hidden));$('bWhy').querySelector('span').textContent=w.hidden?'Почему? ▾':'Скрыть ▴';fitStage()}}else if(c.classList.contains('ansbar'))cast()}}{const a=$('askq');if(a)a.hidden=!q}const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
+function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const ans=S.phase==='a';choices.classList.toggle('qhide',q||ans);{const c=$('cast');if(c){if(ans){c.className='cast ansbar';c.innerHTML=`<button class="btn ghost" id="bWhy" aria-expanded="false"><span>Почему? ▾</span><small>история цен и ставки</small></button><button class="btn flat" id="bN2"><span>${S.idx+1<cards.length?'Дальше →':'Итоги →'}</span><small>карточка ${Math.min(S.idx+2,cards.length)} из ${cards.length}</small></button>`;$('bN2').onclick=()=>next();lockNow();$('bWhy').onclick=()=>{const w=$('whybox');if(!w)return;w.hidden=!w.hidden;$('bWhy').setAttribute('aria-expanded',String(!w.hidden));$('bWhy').querySelector('span').textContent=w.hidden?'Почему? ▾':'Скрыть ▴';fitStage()}}else if(c.classList.contains('ansbar'))cast()}}{const a=$('askq');if(a)a.hidden=!q}const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
   if(S.phase==='end'){renderEnd();return}
   const c=cards[S.idx];const nxt=cards[S.idx+1];
   if(S.mode==='hard'&&S.phase==='q'){renderHardQ();return}
@@ -532,7 +540,7 @@ function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const 
     $('bL').onclick=()=>answer(false);$('bR').onclick=()=>answer(true);bindSwipe($('cur'),dir=>answer(dir>0));
     stage.querySelectorAll('#cur .hb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const j=+b.dataset.h;const o=S.hints[S.idx]=S.hints[S.idx]||[];if(o.length>=3||o.includes(j))return;o.push(j);render()});
     if(S.spun!==S.idx){S.spun=S.idx;const [e,t]=c.p;const af=$('after');af.classList.add('wait');$('cast').classList.add('wait');$('bL').disabled=$('bR').disabled=true;
-      (SKIP=false,spin($('s1'),e,800)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,700)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');$('cast').classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}fitStage()})}
+      (SKIP=false,spin($('s1'),e,800)).then(()=>{$('r1').classList.add('done');return spin($('s2'),t,700)}).then(()=>{$('r2').classList.add('done');af.classList.remove('wait');$('cast').classList.remove('wait');if($('bL')){$('bL').disabled=$('bR').disabled=false}lockNow();fitStage()})}
     else{$('r1').classList.add('done');$('r2').classList.add('done')}
   }else{
     const right=S.answers[S.idx];
@@ -543,10 +551,10 @@ function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const 
   }
   fitStage()}
 function fitStage(){const c=$('cur');if(!c)return;c.style.position='relative';const h=c.offsetHeight;c.style.position='';stage.style.minHeight=Math.max(160,h)+'px'}
-function answer(flatPick){if(S.phase!=='q')return;const [e,t]=cards[S.idx].p;const x=calc(e,t);const right=(x.flat>x.dep)===flatPick;
+function answer(flatPick){if(S.phase!=='q'||Date.now()<LOCKUNTIL)return;const [e,t]=cards[S.idx].p;const x=calc(e,t);const right=(x.flat>x.dep)===flatPick;
   const el=$('cur');if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='transform .22s ease, opacity .22s';el.style.transform=`translateX(${flatPick?420:-420}px) rotate(${flatPick?14:-14}deg)`;el.style.opacity='0'}
   S.res[S.idx]={e,t,pick:flatPick?'v':'p',raw:{v:x.flat,p:x.dep}};S.answers.push(right);TGH(right);S.phase='a';setTimeout(render,200)}
-function next(){if(S.phase!=='a')return;if(S.idx+1<cards.length){S.idx++;S.phase='q'}else{S.phase='end';finish()}render()}
+function next(){if(S.phase!=='a'||Date.now()<LOCKUNTIL)return;if(S.idx+1<cards.length){S.idx++;S.phase='q'}else{S.phase='end';finish()}render()}
 function finish(){const z=saldo();const sc=Math.round(z.ann*1000)/10;const bk='vp_bestann_'+S.mode;const best=store.get(bk,-999);if(sc>best)store.set(bk,sc);store.set('vp_played',store.get('vp_played',0)+1);if(S.daily)store.set('vp_day',{d:daySeed,sc})}
 
 const KN={v:'Квартира',p:'Вклад',m:'Ипотека',l:'Корзина'};
@@ -686,6 +694,8 @@ function hideTip(){const box=$('tipbox');box.hidden=true;box.dataset.k='';docume
 document.addEventListener('click',e=>{const q=e.target.closest('.qi');if(q){e.stopPropagation();showTip(q);return}if(!e.target.closest('#tipbox'))hideTip()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 window.addEventListener('scroll',hideTip,{passive:true});
+const OPT={vibro:store.get('vp_vibro',true),lock:store.get('vp_lock',false)};window.__vibro=OPT.vibro;
+{const v=document.getElementById('optVibro'),l=document.getElementById('optLock');if(v){v.checked=OPT.vibro;v.onchange=()=>{OPT.vibro=v.checked;window.__vibro=v.checked;store.set('vp_vibro',v.checked)}}if(l){l.checked=OPT.lock;l.onchange=()=>{OPT.lock=l.checked;store.set('vp_lock',l.checked)}}}
 {const sx=document.getElementById('setX');if(sx)sx.onclick=()=>{document.getElementById('settings').open=false;window.scrollTo(0,0)}}
 function intro(){const el=$('intro');let seen=false;try{seen=localStorage.getItem('vp_intro')==='1'}catch(e){}el.hidden=seen;$('introX').onclick=()=>{el.hidden=true;try{localStorage.setItem('vp_intro','1')}catch(e){}}}
 function skin(k){document.documentElement.setAttribute('data-skin',k);document.querySelectorAll('.skins button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));store.set('vp_skin',k);setTimeout(fitStage,60)}
