@@ -322,6 +322,8 @@ div.who{cursor:default;position:relative}
 /* «выбрать» — маленький ярлык в углу плашки, высоту не растит */
 .cast.pickable .who .go{position:absolute;right:8px;top:6px;margin:0;font-size:10px;padding:1px 6px;border-radius:6px;color:#fff!important}
 .cast.pickable .who.v .go{background:var(--flat)}.cast.pickable .who.p .go{background:var(--dep)}
+.stage{min-height:160px}
+.askq{font-family:var(--f-display);font-weight:700;font-size:18px;line-height:1.2;margin-bottom:-6px}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -335,6 +337,7 @@ div.who{cursor:default;position:relative}
   <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="sethead"><b>Настройки</b><button type="button" id="setX">Готово</button></div><div class="setrow"><span>Стиль:</span><div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div></div><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
   <div class="budget" id="budget" role="group" aria-label="Стартовый капитал"><span>Старт:</span><button data-a="1000" data-c="USD">$1 000</button><button data-a="100000" data-c="USD">$100 000</button><button data-a="1000000" data-c="RUB">1 млн ₽</button><button data-a="10000000" data-c="RUB">10 млн ₽</button><span class="own"><label for="bAmt">своё:</label><input id="bAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="сумма"><select id="bCur" aria-label="Валюта"><option value="USD">$</option><option value="RUB">₽</option></select><button class="qi" data-tip="budget" aria-label="Что значит стартовая сумма">?</button></span></div>
   <div class="mixctl" id="mixctl" hidden><label for="mixR">Корзина</label><button class="qi" data-tip="l" aria-label="Что такое корзина">?</button><input type="range" id="mixR" min="0" max="100" step="10" value="50" aria-label="Доля рублёвого вклада в корзине, %"><output id="mixO" for="mixR"></output></div></div></details>
+  <div class="askq" id="askq" hidden>Что окажется выгоднее?</div>
   <div class="cast" id="cast"></div>
   <div class="stage" id="stage"></div>
   <div class="choices" id="choices">
@@ -438,8 +441,7 @@ function qCard(c,i){const [e,t]=c.p;const H=hintsFor(e,t);const opened=S.hints[i
   <div class="reels"><div class="reel" id="r1"><span>Покупка</span><div class="win-h"><div class="strip" id="s1"><div>${when2(e)}</div></div></div></div><div class="reel" id="r2"><span>Продажа</span><div class="win-h"><div class="strip" id="s2"><div>${when2(t)}</div></div></div></div></div>
   <div class="after" id="after">
   <div class="hcount"><span class="lbl">Подсказки: открыто ${opened.length} из 3 <button class="qi" data-tip="hints" aria-label="Что значат подсказки">?</button></span><span>${left?'можно открыть ещё '+left:'больше нельзя'}</span></div>
-  <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb sq ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''} title="${h.k}"><b>${o?h.v:h.s}</b><small>${h.c}</small></button>`}).join('')}</div>
-  <div class="ask">У кого сейчас больше денег?</div></div>
+  <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb sq ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''} title="${h.k}"><b>${o?h.v:h.s}</b><small>${h.c}</small></button>`}).join('')}</div></div>
   <div class="stamp l">ВКЛАД</div><div class="stamp r">КВАРТИРА</div>`}
 
 const BG=(()=>{try{return JSON.parse(localStorage.getItem('vp_budget')||'null')||{a:1000,c:'USD'}}catch(e){return{a:1000,c:'USD'}}})();
@@ -487,7 +489,7 @@ function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').c
   $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if(S.mode!=='hard'&&S.phase==='q'){const b=$('bL');if(b&&!b.disabled)answer(w.classList.contains('v'))}});
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · корзина '+SH+'/'+(100-SH):''}`}
-function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';choices.classList.toggle('qhide',q);const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
+function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';choices.classList.toggle('qhide',q);{const a=$('askq');if(a)a.hidden=!q}const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
   if(S.phase==='end'){renderEnd();return}
   const c=cards[S.idx];const nxt=cards[S.idx+1];
   if(S.mode==='hard'&&S.phase==='q'){renderHardQ();return}
@@ -508,7 +510,7 @@ function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';choice
     $('bN').onclick=next;bindSwipe($('cur'),()=>next());
   }
   fitStage()}
-function fitStage(){const c=$('cur');if(!c)return;c.style.position='relative';const h=c.offsetHeight;c.style.position='';stage.style.minHeight=Math.max(380,h)+'px'}
+function fitStage(){const c=$('cur');if(!c)return;c.style.position='relative';const h=c.offsetHeight;c.style.position='';stage.style.minHeight=Math.max(160,h)+'px'}
 function answer(flatPick){if(S.phase!=='q')return;const [e,t]=cards[S.idx].p;const x=calc(e,t);const right=(x.flat>x.dep)===flatPick;
   const el=$('cur');if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.style.transition='transform .22s ease, opacity .22s';el.style.transform=`translateX(${flatPick?420:-420}px) rotate(${flatPick?14:-14}deg)`;el.style.opacity='0'}
   S.res[S.idx]={e,t,pick:flatPick?'v':'p',raw:{v:x.flat,p:x.dep}};S.answers.push(right);TGH(right);S.phase='a';setTimeout(render,200)}
