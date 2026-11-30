@@ -312,6 +312,16 @@ div.who{cursor:default;position:relative}
 .cast.pickable .who.v .go{color:var(--flat)}.cast.pickable .who.p .go{color:var(--dep)}
 .cast.pickable.wait .who{opacity:.6;pointer-events:none}
 .brand .beta{vertical-align:3px}
+
+/* подсказки — квадратики в один ряд */
+.hints{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.hb.sq{aspect-ratio:1/1;min-height:0;padding:4px 2px;align-items:center;justify-content:center;text-align:center;gap:4px}
+.hb.sq b{font-size:20px;line-height:1.1;white-space:nowrap}
+.hb.sq.open b{font-size:13px}
+.hb.sq small{font-size:11px;line-height:1.15;color:var(--ink2)}
+/* «выбрать» — маленький ярлык в углу плашки, высоту не растит */
+.cast.pickable .who .go{position:absolute;right:8px;top:6px;margin:0;font-size:10px;padding:1px 6px;border-radius:6px;color:#fff!important}
+.cast.pickable .who.v .go{background:var(--flat)}.cast.pickable .who.p .go{background:var(--dep)}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -422,14 +432,13 @@ const stage=$('stage'),bL=$('bL'),bR=$('bR'),choices=$('choices');
 function dots(){$('dots').innerHTML=cards.map((c,i)=>`<i class="${i<S.answers.length?(S.answers[i]?'ok':'bad'):(i===S.idx&&S.phase!=='end'?'cur':'')}"></i>`).join('')}
 function hintsFor(e,t){const x=calc(e,t);const pu=P[t]/FX[t]/(P[e]/FX[e])-1;const fxc=FX[t]/FX[e]-1;let avg=0;for(let i=e;i<t;i++)avg+=DF[i];avg/=(t-e);
   const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v*100))+'%';
-  return[{k:'Метр в рублях',v:sg(x.price)},{k:'Метр в долларах',v:sg(pu)},{k:'Доллар',v:`${fmt(FX[e],FX[e]<100?1:0)} → ${fmt(FX[t],FX[t]<100?1:0)} ₽`},{k:'Средняя ставка по вкладам',v:fmt(avg,1)+'% годовых'}]}
+  return[{k:'Метр в рублях',s:'₽/м²',c:'метр в ₽',v:sg(x.price)},{k:'Метр в долларах',s:'$/м²',c:'метр в $',v:sg(pu)},{k:'Доллар',s:'$',c:'курс $',v:`${fmt(FX[e],0)}→${fmt(FX[t],0)}`},{k:'Средняя ставка по вкладам',s:'%',c:'ставка вклада',v:fmt(avg,1)+'%'}]}
 function qCard(c,i){const [e,t]=c.p;const H=hintsFor(e,t);const opened=S.hints[i]||[];const left=3-opened.length;
   return `<div class="q-n">Карточка ${i+1} из ${cards.length}${S.daily?' · карточки дня':''}</div>
   <div class="reels"><div class="reel" id="r1"><span>Покупка</span><div class="win-h"><div class="strip" id="s1"><div>${when2(e)}</div></div></div></div><div class="reel" id="r2"><span>Продажа</span><div class="win-h"><div class="strip" id="s2"><div>${when2(t)}</div></div></div></div></div>
   <div class="after" id="after">
-  <div class="story">Стратегия «Квартира»: на ${startTxt()} купили квартиру и ${yrs(t-e)} сдавали. Стратегия «Вклад»: те же деньги всё это время лежали на вкладе.</div>
   <div class="hcount"><span class="lbl">Подсказки: открыто ${opened.length} из 3 <button class="qi" data-tip="hints" aria-label="Что значат подсказки">?</button></span><span>${left?'можно открыть ещё '+left:'больше нельзя'}</span></div>
-  <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''}><small>${h.k}</small><b>${o?h.v:'Открыть'}</b></button>`}).join('')}</div>
+  <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb sq ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''} title="${h.k}"><b>${o?h.v:h.s}</b><small>${h.c}</small></button>`}).join('')}</div>
   <div class="ask">У кого сейчас больше денег?</div></div>
   <div class="stamp l">ВКЛАД</div><div class="stamp r">КВАРТИРА</div>`}
 
@@ -474,7 +483,7 @@ function aCard(c,i,right){const [e,t]=c.p;const x=calc(e,t);const flatWin=x.flat
   <div class="sums"><div class="sum v"><span>Квартира · ${role('v')}</span><b>${money(x.flat,e,t)}</b><i class="bar" style="--w:${(x.flat/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div><div class="sum p"><span>Вклад · ${role('p')}</span><b>${money(x.dep,e,t)}</b><i class="bar" style="--w:${(x.dep/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div></div>
   ${spark(x,e)}
   <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div>`}
-function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span>${ks.length===2?`<span class="go">${k==='v'?'Выбираю квартиру':'Выбираю вклад'}</span>`:''}</div></div>`).join('');
+function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span>${ks.length===2?`<span class="go">выбрать</span>`:''}</div></div>`).join('');
   $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if(S.mode!=='hard'&&S.phase==='q'){const b=$('bL');if(b&&!b.disabled)answer(w.classList.contains('v'))}});
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · корзина '+SH+'/'+(100-SH):''}`}
@@ -581,7 +590,7 @@ function makeRoundHard(seed){const r=rng(seed);const by={v:[],p:[],m:[],l:[]};
   while(out.length<10&&PL.length){const all=PL;out.push({p:all[Math.floor(r()*all.length)],trap:false})}
   for(let i=out.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
   return out}
-function hintsHard(e,t){const base=hintsFor(e,t);let am=0;for(let i=e;i<t;i++)am+=MR[i];am/=(t-e);return base.concat([{k:'Средняя ставка по ипотеке',v:fmt(am,1)+'% годовых'}])}
+function hintsHard(e,t){const base=hintsFor(e,t);let am=0;for(let i=e;i<t;i++)am+=MR[i];am/=(t-e);return base.concat([{k:'Средняя ставка по ипотеке',s:'%',c:'ставка ипотеки',v:fmt(am,1)+'%'}])}
 function qCardHard(c,i){const [e,t]=c.p;const H=hintsHard(e,t);const opened=S.hints[i]||[];const left=3-opened.length;const rk=S.rank||[];
   return `<div class="q-n">Хардкор · карточка ${i+1} из ${cards.length}${S.daily?' · карточки дня':''}</div>
   <div class="reels"><div class="reel" id="r1"><span>Старт</span><div class="win-h"><div class="strip" id="s1"><div>${when2(e)}</div></div></div></div><div class="reel" id="r2"><span>Финиш</span><div class="win-h"><div class="strip" id="s2"><div>${when2(t)}</div></div></div></div></div>
@@ -589,7 +598,7 @@ function qCardHard(c,i){const [e,t]=c.p;const H=hintsHard(e,t);const opened=S.hi
   <div class="story" style="font-size:16px">Каждая стратегия стартует с ${startTxt()} и работает ${yrs(t-e)}. Расставьте их по местам: нажимайте по очереди с первого места до последнего.</div>
   <div class="rank">${KEYS.map(k=>{const pos=rk.indexOf(k);return `<button class="rk ${k} ${pos>=0?'on':''}" data-k="${k}"><span class="pos">${pos>=0?pos+1:''}</span><span class="nm"><b>${STRAT[k]}</b> · ${role(k)}</span><small>${WHO[k].w}</small></button>`}).join('')}</div>
   <div class="hcount"><span class="lbl">Подсказки: открыто ${opened.length} из 3 <button class="qi" data-tip="hints" aria-label="Что значат подсказки">?</button></span><span>${left?'можно открыть ещё '+left:'больше нельзя'}</span></div>
-  <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''}><small>${h.k}</small><b>${o?h.v:'Открыть'}</b></button>`}).join('')}</div>
+  <div class="hints">${H.map((h,j)=>{const o=opened.includes(j);return `<button class="hb sq ${o?'open':''}" data-h="${j}" ${o||!left?'disabled':''} title="${h.k}"><b>${o?h.v:h.s}</b><small>${h.c}</small></button>`}).join('')}</div>
   </div>`}
 function aCardHard(c,i){const [e,t]=c.p;const x=calc4(e,t);const o=order(x);const g=S.guess[i]||[];const top=Math.max(...KEYS.map(k=>Math.max(0,fin(x,k))));
   let am=0,ad=0;for(let j=e;j<t;j++){am+=MR[j];ad+=DF[j]}am/=(t-e);ad/=(t-e);const pr=P[t]/P[e]-1;const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v*100))+'%';
