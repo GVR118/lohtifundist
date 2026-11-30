@@ -354,6 +354,12 @@ div.who{cursor:default;position:relative}
 
 .hardact{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hardact .btn{padding:11px 8px}
 .rk{padding-block:6px}.rank{gap:6px}
+
+.top{align-items:flex-start}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.mrow{display:flex;align-items:center;gap:6px}
+.modes.sm{padding:3px;border-radius:10px;gap:3px}
+.modes.sm button{font-size:12px;font-weight:800;letter-spacing:.06em;padding:5px 12px;border-radius:8px}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -361,9 +367,8 @@ div.who{cursor:default;position:relative}
 <body>
 <div class="app">
   <div class="ticker" aria-hidden="true"><span id="tick"></span></div>
-  <div class="top"><div class="brand"><span>Ипотечное </span><em>вкладбище</em><i class="beta">БЕТА</i><small>Симулятор успешных инвестиций</small></div><div class="dots" id="dots" aria-label="Прогресс"></div></div>
+  <div class="top"><div class="brand"><span>Ипотечное </span><em>вкладбище</em><i class="beta">БЕТА</i><small>Симулятор успешных инвестиций</small></div><div class="topr"><div class="dots" id="dots" aria-label="Прогресс"></div><div class="mrow"><div class="modes sm" id="modes" role="group" aria-label="Режим"><button data-m="duel" title="Дуэль: квартира или вклад">EASY</button><button data-m="hard" title="Хардкор: 4 стратегии по местам">HARD</button></div><button class="qi" data-tip="mode" aria-label="Чем отличаются режимы">?</button></div></div></div>
   <div class="intro" id="intro" hidden><div class="row"><b>Как играть</b><button id="introX">Понятно</button></div><ol><li>Барабан выбирает, когда стратегия стартовала и когда закончила.</li><li>Откройте до трёх подсказок, если нужно. Больше трёх открыть нельзя, выбирайте с умом.</li><li>Угадайте, какая стратегия заработала больше: нажмите на её плашку вверху или смахните карточку. В хардкоре расставьте все по местам.</li></ol><span style="color:var(--ink2);font-size:13px">Значки «?» объясняют, как устроена каждая стратегия и что значат цифры.</span></div>
-  <div style="display:flex;gap:8px;align-items:center"><div class="modes" id="modes" role="group" aria-label="Режим" style="flex:1"><button data-m="duel">Дуэль: 2 стратегии</button><button data-m="hard">Хардкор: 4 стратегии</button></div><button class="qi" data-tip="mode" aria-label="Чем отличаются режимы">?</button></div>
   <details class="settings" id="settings"><summary>Настройки <span id="setSum"></span></summary><div class="inner"><div class="sethead"><b>Настройки</b><button type="button" id="setX">Готово</button></div><div class="setrow"><span>Стиль:</span><div class="skins" role="group" aria-label="Стиль"><button data-s="classic">Классика</button><button data-s="pixel">16 бит</button><button data-s="comic">Комикс</button><button data-s="term">Терминал</button><button data-s="paper">Вырезки</button></div></div><div class="opts"><label class="opt"><input type="checkbox" id="optVibro"><span>Вибрация при ответе</span></label><label class="opt"><input type="checkbox" id="optLock"><span>Блокировать кнопки на 1 секунду при показе новой карточки<br><span class="sub">чтобы случайно не нажать дважды</span></span></label></div><div class="period" id="period"><span>Период:</span><label for="pFrom">с</label><select id="pFrom"></select><label for="pTo">по</label><select id="pTo"></select><button class="qi" data-tip="period" aria-label="Что такое период">?</button></div>
   <div class="budget" id="budget" role="group" aria-label="Стартовый капитал"><span>Старт:</span><button data-a="1000" data-c="USD">$1 000</button><button data-a="100000" data-c="USD">$100 000</button><button data-a="1000000" data-c="RUB">1 млн ₽</button><button data-a="10000000" data-c="RUB">10 млн ₽</button><span class="own"><label for="bAmt">своё:</label><input id="bAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="сумма"><select id="bCur" aria-label="Валюта"><option value="USD">$</option><option value="RUB">₽</option></select><button class="qi" data-tip="budget" aria-label="Что значит стартовая сумма">?</button></span></div>
   <div class="mixctl" id="mixctl" hidden><label for="mixR">Корзина</label><button class="qi" data-tip="l" aria-label="Что такое корзина">?</button><input type="range" id="mixR" min="0" max="100" step="10" value="50" aria-label="Доля рублёвого вклада в корзине, %"><output id="mixO" for="mixR"></output></div></div></details>
