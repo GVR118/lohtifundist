@@ -71,6 +71,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
 .sum b{font-family:var(--f-display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
 .sum.v{background:var(--flat-soft)}.sum.p{background:var(--dep-soft)}
 .why{font-size:15px;color:var(--ink);line-height:1.45}
+.biffbox{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;line-height:1.35;color:var(--ink);opacity:.9;border:1px dashed var(--hair);border-radius:10px;padding:6px 10px;margin-top:8px}
+.biffbox .qi{flex:none}
 .why.biff{font-size:13px;color:var(--ink);opacity:.85;border:1px dashed var(--hair);border-radius:10px;padding:8px 10px;margin-top:10px}
 svg.spark{width:100%;height:auto;display:block}
 .end h2{font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1;margin:0}
@@ -454,7 +456,7 @@ function aCard(c,i,right){const [e,t]=c.p;const x=calc(e,t);const flatWin=x.flat
   <div class="win ${flatWin?'f':'d'}">${flatWin?'Квартира обогнала вклад':'Вклад обогнал квартиру'} в ${fmt(ratio,1)} раза</div>
   <div class="sums"><div class="sum v"><span>Квартира · ${role('v')}</span><b>${money(x.flat,e,t)}</b><i class="bar" style="--w:${(x.flat/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div><div class="sum p"><span>Вклад · ${role('p')}</span><b>${money(x.dep,e,t)}</b><i class="bar" style="--w:${(x.dep/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div></div>
   ${spark(x,e)}
-  <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div>${biffLine(e,t,Math.max(x.flat,x.dep))}`}
+  <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div>`}
 function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span></div></div>`).join('');
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · корзина '+SH+'/'+(100-SH):''}`}
@@ -463,7 +465,7 @@ function render(){dots();setSum();{const r=document.getElementById('mixR');if(r)
   const c=cards[S.idx];const nxt=cards[S.idx+1];
   if(S.mode==='hard'&&S.phase==='q'){renderHardQ();return}
   if(S.mode==='hard'){stage.innerHTML=`<div class="card" id="cur" tabindex="0">${aCardHard(c,S.idx)}</div>`;
-    choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`;$('bN').onclick=next;bindSwipe($('cur'),()=>next());fitStage();return}
+    {const [e,t]=c.p;const x=calc4(e,t);choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`+biffLine(e,t,fin(x,order(x)[0]))}$('bN').onclick=next;bindSwipe($('cur'),()=>next());fitStage();return}
   if(S.phase==='q'){
     stage.innerHTML=(nxt?`<div class="card back" aria-hidden="true">${qCard(nxt,S.idx+1)}</div>`:'')+`<div class="card" id="cur" tabindex="0">${qCard(c,S.idx)}</div>`;
     choices.innerHTML=`<button class="btn dep" id="bL"><span>← Вклад</span><small>${role('p')}</small></button><button class="btn flat" id="bR"><span>Квартира →</span><small>${role('v')}</small></button>`;
@@ -475,7 +477,7 @@ function render(){dots();setSum();{const r=document.getElementById('mixR');if(r)
   }else{
     const right=S.answers[S.idx];
     stage.innerHTML=`<div class="card" id="cur" tabindex="0">${aCard(c,S.idx,right)}</div>`;
-    choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`;
+    {const [e,t]=c.p;const x=calc(e,t);choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`+biffLine(e,t,Math.max(x.flat,x.dep))}
     $('bN').onclick=next;bindSwipe($('cur'),()=>next());
   }
   fitStage()}
@@ -508,7 +510,7 @@ function renderEnd(){const sc=S.answers.filter(Boolean).length;const traps=cards
     <p class="headline ${dDep>=0?'up':'dn'}">${head}</p>
     <div class="saldo">${rows.map(r=>`<div class="srow ${r[2]?'me':''}"><span>${r[0]}</span><b>${cur(r[1])}</b><i style="width:${Math.max(2,Math.max(0,r[1])/mx*100).toFixed(0)}%"></i></div>`).join('')}</div>
     <p class="why">Относительно квартиры: <b>${sgn(dFlat)}</b>. До идеального чутья не хватило <b>${cur(z.oracle-z.mine)}</b>. В пересчёте на год это <b>${z.ann>=0?'+':'−'}${fmt(Math.abs(z.ann*100),1)}%</b> от вложенной суммы к вкладу: каждый год каждые 100 ₽ в ваших сделках ${z.ann>=0?'приносили':'теряли'} ${fmt(Math.abs(z.ann*100),1)} ₽ ${z.ann>=0?'сверх':'по сравнению со'} вклад${z.ann>=0?'а':'ом'}.</p>
-    <p class="why biff"><b>Алчный альманах</b> (каждый месяц перекладываться в лучший актив, справочно): <b>${cur(z.greed)}</b> — в ${fmtX(z.greed/Math.max(1,z.oracle))} больше, чем даже с обычным альманахом.</p>
+    <div class="biffbox"><span><b>Алчный альманах:</b> ${cur(z.greed)} · в ${fmtX(z.greed/Math.max(1,z.oracle))} больше, чем с обычным альманахом</span><button class="qi" data-tip="biffEnd" aria-label="Что такое алчный альманах">?</button></div>
     <p class="why">${S.mode==='hard'?`Победитель угадан в ${sc} карточках из ${cards.length}.`:`Угадано ${sc} из ${cards.length}. Ловушек «цена выросла, а вклад всё равно победил» было ${traps.length}, вы попались в ${caught}.`}</p>
     <div class="grid10">${S.answers.map(a=>`<i class="${a?'ok':'bad'}"></i>`).join('')}</div>
     <p class="foot">Каждая карточка — отдельная сделка на стартовую сумму, итог — сумма всех сделок на дату их окончания. <button class="qi" data-tip="saldo" aria-label="Как считается итог">?</button> Лучший результат: ${(()=>{const b=store.get('vp_bestann_'+S.mode,null);return b==null?'—':(b>=0?'+':'')+fmt(b,1)+'% в год к вкладу'})()} · сыграно раундов: ${store.get('vp_played',1)}</p>
@@ -541,8 +543,9 @@ function biff(e,t){let v=1;const seq=[];const V0=1/0.3;
   const segs=[];seq.forEach(k=>{if(segs.length&&segs[segs.length-1][0]===k)segs[segs.length-1][1]++;else segs.push([k,1])});
   const tm={};seq.forEach(k=>tm[k]=(tm[k]||0)+1);const fav=Object.keys(tm).sort((a,b)=>tm[b]-tm[a])[0];
   return{val:1000*FX[e]/FX[t]*v,mult:v,switches:Math.max(0,segs.length-1),fav,favM:tm[fav]||0,months:t-e}}
-function biffLine(e,t,best){const z=biff(e,t);const x=best>0?z.val/best:0;
-  return `<div class="why biff"><b>Алчный альманах</b> (справочно, так не бывает): каждый месяц знать, что вырастет, и перекладываться между квартирой, ипотекой, вкладом и долларами — было бы <b>${money(z.val,e,t)}</b>${x>1.05?`, в ${fmtX(x)} больше победителя`:''}. ${z.switches} перекладок, дольше всего — ${BIFF_N[z.fav]} (${z.favM} мес. из ${z.months}).</div>`}
+let LASTBIFF=null;
+function biffLine(e,t,best){const z=biff(e,t);const x=best>0?z.val/best:0;LASTBIFF={...z,x};
+  return `<div class="biffbox"><span><b>Алчный альманах:</b> ${money(z.val,e,t)}${x>1.05?` · в ${fmtX(x)} больше победителя`:''}</span><button class="qi" data-tip="biff" aria-label="Что такое алчный альманах">?</button></div>`}
 const fmtX=x=>x>=100?fmt(Math.round(x))+' раз':x>=10?fmt(Math.round(x))+' раз':fmt(x,1)+' раза';
 function calc4(e,t){const fl=[],dp=[],mo=[],mx=[];let dep=1,cash=0;const V0=1/0.3;let debt=V0-1;const a=SH/100;let rub=a,usd=(1-a)/FX[e];
   for(let i=e;i<=t;i++){
@@ -579,7 +582,7 @@ function aCardHard(c,i){const [e,t]=c.p;const x=calc4(e,t);const o=order(x);cons
   const lo=o[3];const loser=fin(x,'m')<0?` Ипотека ушла в минус: ипотечник остался должен банку ${money(-fin(x,'m'),e,t)}.`:` Последнее место — у стратегии «${STRAT[lo]}».`;
   return `<div class="verdict"><span class="badge ${g[0]===o[0]?'ok':'bad'}">${g[0]===o[0]?'Победитель угадан':'Победитель не угадан'}</span><span class="pts">${(g.filter((k,j)=>o[j]===k).length)} из 4 мест</span><span class="q-n" style="margin-left:auto">${when2(e)} → ${when2(t)}</span></div>
   <div class="ladder">${o.map((k,j)=>{const v=fin(x,k);const okp=g[j]===k;return `<div class="lrow ${k}"><span class="pl">${j+1}</span><div class="lm"><div class="lt"><b>${STRAT[k]}</b><span>${role(k)}</span><b class="lv">${money(v,e,t)}</b></div><i class="lb" style="width:${Math.max(2,Math.max(0,v)/top*100).toFixed(0)}%"></i></div><span class="mk ${okp?'ok':'bad'}" aria-label="${okp?'угадано':'не угадано'}">${okp?'✓':'✗'}</span></div>`}).join('')}</div>
-  ${dealLine(i)}<div class="why">${why}${loser}</div>${biffLine(e,t,fin(x,o[0]))}`}
+  ${dealLine(i)}<div class="why">${why}${loser}</div>`}
 function renderHardQ(){const c=cards[S.idx];
   stage.innerHTML=`<div class="card" id="cur" tabindex="0" style="cursor:default">${qCardHard(c,S.idx)}</div>`;
   const rk=S.rank||[];
@@ -599,7 +602,10 @@ function buildRound(){const sd=S.seed+(S.daily?PR.f*31+PR.t:0);return S.mode==='
 function modes(){document.querySelectorAll('#modes button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.m===S.mode));b.onclick=()=>{if(b.dataset.m===S.mode)return;const m=b.dataset.m;try{localStorage.setItem('vp_mode',m)}catch(e){}
   S={mode:m,seed:daySeed+(m==='hard'?7:0),daily:true,idx:0,answers:[],phase:'q',hints:[],res:[],spun:-1,rank:[],guess:[]};cards=buildRound();modes();cast();mixctl();render()}})}
 
+const BIFF_TXT='Справочный рекорд, которого в жизни не бывает. Представьте, что каждый месяц вы точно знаете, что подорожает, и перекладываете все деньги в лучшее из четырёх: квартиру с арендой, ипотеку (плечо ×3,3), вклад или доллары. Без комиссий, налогов, риелторов и месяцев на продажу. Маленькие месячные плюсы перемножаются, как сложные проценты, — отсюда такие суммы.';
 const TIPS={
+ biff:()=>['Алчный альманах',BIFF_TXT+(LASTBIFF?` В этой карточке: ${LASTBIFF.months} мес., ${LASTBIFF.switches} перекладок, дольше всего деньги были в ${({v:'квартире',p:'вкладе',m:'ипотеке',u:'долларах'})[LASTBIFF.fav]} (${LASTBIFF.favM} мес.).`:'')],
+ biffEnd:()=>['Алчный альманах',BIFF_TXT+' Здесь он сложен по всем карточкам раунда. «Обычный альманах» — если в каждой карточке просто выбрать лучшую стратегию.'],
  mode:()=>['Режимы','Дуэль: две стратегии, квартира и вклад. Угадайте, какая заработала больше. Хардкор: четыре стратегии. Расставьте их по местам с первого до последнего.'],
  period:()=>['Период',`Карточки выбираются только внутри этих лет: и старт, и финиш попадают в период. Сейчас ${PR.f}–${PR.t}. Минимум 3 года. При смене периода раунд начинается заново.`],
  budget:()=>['Стартовая сумма','С этой суммы начинают все стратегии. На порядок мест сумма не влияет: всё растёт или падает в одинаковой пропорции. Меняются только цифры, которые вы видите. Если выбрать рубли, результат тоже показывается в рублях.'],
