@@ -320,7 +320,7 @@ div.who{cursor:default;position:relative}
 .hb.sq.open b{font-size:13px}
 .hb.sq small{font-size:11px;line-height:1.15;color:var(--ink2)}
 /* «выбрать» — маленький ярлык в углу плашки, высоту не растит */
-.cast.pickable .who .go{position:absolute;right:8px;top:6px;margin:0;font-size:10px;padding:1px 6px;border-radius:6px;color:#fff!important}
+.cast.pickable .who .go{position:absolute;right:10px;top:-9px;margin:0;font-size:10px;padding:1px 6px;border-radius:6px;color:#fff!important}
 .cast.pickable .who.v .go{background:var(--flat)}.cast.pickable .who.p .go{background:var(--dep)}
 .stage{min-height:160px}
 .askq{font-family:var(--f-display);font-weight:700;font-size:18px;line-height:1.2;margin-bottom:-6px}
@@ -344,6 +344,13 @@ div.who{cursor:default;position:relative}
 .headline{font-size:30px}
 .btn.whyend{padding:10px;flex-direction:row;justify-content:center}
 #endwhy{display:flex;flex-direction:column;gap:12px}#endwhy[hidden]{display:none}
+
+.who>div:not(.av){min-width:0;flex:1}
+.who .strat,.who .role{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .acts{flex-wrap:nowrap;white-space:nowrap}
+.who .swapb{white-space:nowrap}
+.who .av{width:30px;height:30px}
+.who{gap:8px;padding:10px}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
