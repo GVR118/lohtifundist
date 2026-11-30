@@ -330,6 +330,9 @@ div.who{cursor:default;position:relative}
 .dots .cash{position:absolute;top:0;font:800 13px/1 var(--f-body);color:#3aa65a;text-shadow:0 0 2px #fff;pointer-events:none;z-index:3}
 .dots .boom{position:absolute;top:8px;width:34px;height:34px;pointer-events:none;z-index:3;display:grid;place-items:center}
 .dots .boom svg{position:absolute;inset:0}.dots .boom b{position:relative;font:900 8px/1 var(--f-body);color:#E2332A;letter-spacing:.02em}
+
+.cast.ansbar .btn{min-height:56px}
+#whybox{display:flex;flex-direction:column;gap:12px}#whybox[hidden]{display:none}
 .beta{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.06em;background:var(--flat);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 
@@ -510,18 +513,19 @@ function aCard(c,i,right){const [e,t]=c.p;const x=calc(e,t);const flatWin=x.flat
   return `<div class="verdict"><span class="badge ${right?'ok':'bad'}">${right?'Угадали':'Мимо'}</span><span class="q-n" style="margin-left:auto">${i+1} из ${cards.length}</span></div>${dealLine(i)}
   <div class="win ${flatWin?'f':'d'}">${flatWin?'Квартира обогнала вклад':'Вклад обогнал квартиру'} в ${fmt(ratio,1)} раза</div>
   <div class="sums"><div class="sum v"><span>Квартира · ${role('v')}</span><b>${money(x.flat,e,t)}</b><i class="bar" style="--w:${(x.flat/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div><div class="sum p"><span>Вклад · ${role('p')}</span><b>${money(x.dep,e,t)}</b><i class="bar" style="--w:${(x.dep/Math.max(x.flat,x.dep)*100).toFixed(0)}%"></i></div></div>
-  ${spark(x,e)}
-  <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div>`}
+  <div id="whybox" hidden>${spark(x,e)}
+  <div class="why">${why}${c.trap&&!right?' Это ловушка: рост цены в рублях кажется доходом, но деньги на вкладе росли быстрее.':''}</div></div>`}
 function cast(){const ks=S.mode==='hard'?['v','p','m','l']:['v','p'];$('cast').className='cast'+(ks.length>2?' c4':'');$('cast').innerHTML=ks.map(k=>`<div class="who ${k}"><div class="av"><span class="ltr">${{v:'К',p:'В',m:'И',l:'$'}[k]}</span>${{v:SPR[0],p:SPR[1],m:SPR2[0],l:SPR2[1]}[k]}</div><div style="min-width:0"><span class="strat">${STRAT[k]}</span><span class="role">${role(k)}</span><span class="acts"><button class="qi" data-tip="${k}" aria-label="Как устроена стратегия ${STRAT[k]}">?</button><button class="swapb" data-k="${k}">сменить амплуа</button></span>${ks.length===2?`<span class="go">выбрать</span>`:''}</div></div>`).join('');
   $('cast').querySelectorAll('.who').forEach(w=>w.onclick=e=>{if(e.target.closest('.acts'))return;if(S.mode!=='hard'&&S.phase==='q'){const b=$('bL');if(b&&!b.disabled)answer(w.classList.contains('v'))}});
   $('cast').querySelectorAll('.swapb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;RL[k]=(RL[k]+1)%ROLES[k].length;try{localStorage.setItem('vp_roles',JSON.stringify(RL))}catch(e){}cast();if(S.phase!=='end')render()})}
 function setSum(){const el=document.getElementById('setSum');if(el)el.textContent=`${PR.f}–${PR.t} · ${startTxt()}${S.mode==='hard'?' · корзина '+SH+'/'+(100-SH):''}`}
-function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';choices.classList.toggle('qhide',q);{const a=$('askq');if(a)a.hidden=!q}const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
+function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';const ans=S.phase==='a';choices.classList.toggle('qhide',q||ans);{const c=$('cast');if(c){if(ans){c.className='cast ansbar';c.innerHTML=`<button class="btn ghost" id="bWhy" aria-expanded="false"><span>Почему? ▾</span><small>история цен и ставки</small></button><button class="btn flat" id="bN2"><span>${S.idx+1<cards.length?'Дальше →':'Итоги →'}</span><small>карточка ${Math.min(S.idx+2,cards.length)} из ${cards.length}</small></button>`;$('bN2').onclick=()=>next();$('bWhy').onclick=()=>{const w=$('whybox');if(!w)return;w.hidden=!w.hidden;$('bWhy').setAttribute('aria-expanded',String(!w.hidden));$('bWhy').querySelector('span').textContent=w.hidden?'Почему? ▾':'Скрыть ▴';fitStage()}}else if(c.classList.contains('ansbar'))cast()}}{const a=$('askq');if(a)a.hidden=!q}const c=$('cast');if(c)c.classList.toggle('pickable',q)}{const r=document.getElementById('mixR');if(r){r.disabled=S.mode==='hard'&&S.phase==='a';r.title=r.disabled?'Пропорции меняются до ответа или на следующей карточке':''}}
   if(S.phase==='end'){renderEnd();return}
   const c=cards[S.idx];const nxt=cards[S.idx+1];
   if(S.mode==='hard'&&S.phase==='q'){renderHardQ();return}
   if(S.mode==='hard'){stage.innerHTML=`<div class="card" id="cur" tabindex="0">${aCardHard(c,S.idx)}</div>`;
-    {const [e,t]=c.p;const x=calc4(e,t);choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`+biffLine(e,t,fin(x,order(x)[0]))}$('bN').onclick=next;bindSwipe($('cur'),()=>next());fitStage();return}
+    {const [e,t]=c.p;const x=calc4(e,t);choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`
+    ;$('whybox').insertAdjacentHTML('beforeend',biffLine(e,t,fin(x,order(x)[0])))}$('bN').onclick=next;bindSwipe($('cur'),()=>next());fitStage();return}
   if(S.phase==='q'){
     stage.innerHTML=(nxt?`<div class="card back" aria-hidden="true">${qCard(nxt,S.idx+1)}</div>`:'')+`<div class="card" id="cur" tabindex="0">${qCard(c,S.idx)}</div>`;
     choices.innerHTML=`<button class="btn dep" id="bL"><span>← Вклад</span><small>${role('p')}</small></button><button class="btn flat" id="bR"><span>Квартира →</span><small>${role('v')}</small></button>`;
@@ -533,7 +537,8 @@ function render(){dots();setSum();{const q=S.mode!=='hard'&&S.phase==='q';choice
   }else{
     const right=S.answers[S.idx];
     stage.innerHTML=`<div class="card" id="cur" tabindex="0">${aCard(c,S.idx,right)}</div>`;
-    {const [e,t]=c.p;const x=calc(e,t);choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`+biffLine(e,t,Math.max(x.flat,x.dep))}
+    {const [e,t]=c.p;const x=calc(e,t);choices.innerHTML=`<button class="btn ghost" id="bN" style="grid-column:1/-1"><span>${S.idx+1<cards.length?'Следующая карточка →':'Итоги →'}</span></button>`
+    ;$('whybox').insertAdjacentHTML('beforeend',biffLine(e,t,Math.max(x.flat,x.dep)))}
     $('bN').onclick=next;bindSwipe($('cur'),()=>next());
   }
   fitStage()}
@@ -638,7 +643,7 @@ function aCardHard(c,i){const [e,t]=c.p;const x=calc4(e,t);const o=order(x);cons
   const lo=o[3];const loser=fin(x,'m')<0?` Ипотека ушла в минус: ипотечник остался должен банку ${money(-fin(x,'m'),e,t)}.`:` Последнее место — у стратегии «${STRAT[lo]}».`;
   return `<div class="verdict"><span class="badge ${g[0]===o[0]?'ok':'bad'}">${g[0]===o[0]?'Победитель угадан':'Победитель не угадан'}</span><span class="pts">${(g.filter((k,j)=>o[j]===k).length)} из 4 мест</span><span class="q-n" style="margin-left:auto">${when2(e)} → ${when2(t)}</span></div>
   <div class="ladder">${o.map((k,j)=>{const v=fin(x,k);const okp=g[j]===k;return `<div class="lrow ${k}"><span class="pl">${j+1}</span><div class="lm"><div class="lt"><b>${STRAT[k]}</b><span>${role(k)}</span><b class="lv">${money(v,e,t)}</b></div><i class="lb" style="width:${Math.max(2,Math.max(0,v)/top*100).toFixed(0)}%"></i></div><span class="mk ${okp?'ok':'bad'}" aria-label="${okp?'угадано':'не угадано'}">${okp?'✓':'✗'}</span></div>`}).join('')}</div>
-  ${dealLine(i)}<div class="why">${why}${loser}</div>`}
+  ${dealLine(i)}<div id="whybox" hidden><div class="why">${why}${loser}</div></div>`}
 function renderHardQ(){const c=cards[S.idx];
   stage.innerHTML=`<div class="card" id="cur" tabindex="0" style="cursor:default">${qCardHard(c,S.idx)}</div>`;
   const rk=S.rank||[];
